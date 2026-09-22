@@ -414,13 +414,14 @@ public class FlowLongEngineImpl implements FlowLongEngine {
             instanceConsumer.accept(fi);
         }
         runtimeService().updateInstance(fi);
-        if (null != urgent) {
-            // sync his
-            FlwHisInstance fhi = new FlwHisInstance();
-            fhi.setId(instanceId);
-            fhi.setUrgent(urgent);
-            runtimeService().updateHisInstance(fhi);
-        }
+
+        // sync his
+        FlwHisInstance fhi = new FlwHisInstance();
+        fhi.setId(instanceId);
+        fhi.setUrgent(urgent);
+        fhi.setLastUpdateBy(updateBy);
+        fhi.setLastUpdateTime(fi.getLastUpdateTime());
+        runtimeService().updateHisInstance(fhi);
         return fi;
     }
 
