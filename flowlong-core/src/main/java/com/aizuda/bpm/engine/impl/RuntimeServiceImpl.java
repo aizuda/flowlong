@@ -393,6 +393,13 @@ public class RuntimeServiceImpl implements RuntimeService {
     }
 
     @Override
+    public void updateHisInstance(FlwHisInstance flwHisInstance) {
+        Assert.illegal(null == flwHisInstance || null == flwHisInstance.getId(),
+                "hisInstance id cannot be empty");
+        hisInstanceDao.updateById(flwHisInstance);
+    }
+
+    @Override
     public boolean updateInstanceModelById(Long instanceId, ProcessModel processModel) {
         // 使缓存失效
         FlowLongContext.invalidateProcessModel(FlowConstants.processInstanceCacheKey + instanceId);

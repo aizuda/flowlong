@@ -158,14 +158,14 @@ public class FlowLongEngineImpl implements FlowLongEngine {
      * 根据任务ID，创建人信息，参数列表执行任务
      */
     @Override
-    public boolean executeTask(Long taskId, FlowCreator flowCreator, Map<String, Object> args) {
+    public boolean executeTask(Long taskId, FlowCreator flowCreator, Integer urgent, Map<String, Object> args) {
         try {
             // 完成任务，并且构造执行对象
             FlwTask flwTask = taskService().complete(taskId, flowCreator, ObjectUtils.getArgs(args));
             if (log.isDebugEnabled()) {
                 log.debug("Execute complete taskId={}", taskId);
             }
-            return afterDoneTask(flowCreator, flwTask, args, execution ->
+            return afterDoneTask(flowCreator, flwTask, urgent, args, execution ->
                     // 执行节点模型
                     execution.executeNodeModel(flowLongContext, execution.getFlwTask().getTaskKey()));
         } finally {
@@ -211,7 +211,7 @@ public class FlowLongEngineImpl implements FlowLongEngine {
         }
 
         // 完成任务后续逻辑
-        return afterDoneTask(flowCreator, flwTask, args, execution -> {
+        return afterDoneTask(flowCreator, flwTask, null, args, execution -> {
             // 执行节点模型
             return execution.executeNodeModel(flowLongContext, execution.getFlwTask().getTaskKey());
         });
@@ -401,28 +401,37 @@ public class FlowLongEngineImpl implements FlowLongEngine {
      * @param instanceId        流程实例ID
      * @param instanceConsumer  流程实例处理函数
      * @param updateBy          更新人
+     * @param urgent            流程实例紧急程度
      * @return {@link FlwInstance}
      */
-    protected FlwInstance getFlwInstance(Long instanceId, String updateBy, Consumer<FlwInstance> instanceConsumer) {
-        FlwInstance flwInstance = queryService().getInstance(instanceId);
-        Assert.isNull(flwInstance, "process instance [ id=" + instanceId + " ] completed or not present");
-        flwInstance.setLastUpdateBy(updateBy);
-        flwInstance.setLastUpdateTime(FlowLongContext.getFlowCreateTimeHandler().getCurrentTime(ExecuteType.instance, instanceId, null));
+    protected FlwInstance getFlwInstance(Long instanceId, String updateBy, Integer urgent, Consumer<FlwInstance> instanceConsumer) {
+        FlwInstance fi = queryService().getInstance(instanceId);
+        Assert.isNull(fi, "process instance [ id=" + instanceId + " ] completed or not present");
+        fi.setLastUpdateBy(updateBy);
+        fi.setLastUpdateTime(FlowLongContext.getFlowCreateTimeHandler().getCurrentTime(ExecuteType.instance, instanceId, null));
+        fi.setUrgent(urgent);
         if (null != instanceConsumer) {
-            instanceConsumer.accept(flwInstance);
+            instanceConsumer.accept(fi);
         }
-        runtimeService().updateInstance(flwInstance);
-        return flwInstance;
+        runtimeService().updateInstance(fi);
+        if (null != urgent) {
+            // sync his
+            FlwHisInstance fhi = new FlwHisInstance();
+            fhi.setId(instanceId);
+            fhi.setUrgent(urgent);
+            runtimeService().updateHisInstance(fhi);
+        }
+        return fi;
     }
 
     protected FlwInstance getFlwInstance(Long instanceId, String updateBy) {
-        return this.getFlwInstance(instanceId, updateBy, null);
+        return this.getFlwInstance(instanceId, updateBy, null, null);
     }
 
     /**
      * 任务完成以后后续任务节点生成，逻辑判断
      */
-    private boolean afterDoneTask(FlowCreator flowCreator, FlwTask flwTask, Map<String, Object> args,
+    private boolean afterDoneTask(FlowCreator flowCreator, FlwTask flwTask, Integer urgent, Map<String, Object> args,
                                   Function<Execution, Boolean> executeNextStep) {
         if (TaskType.agent.eq(flwTask.getTaskType())) {
             // 代理人完成任务，结束后续执行
@@ -488,7 +497,7 @@ public class FlowLongEngineImpl implements FlowLongEngine {
         }
 
         // 构建执行对象
-        FlwInstance flwInstance = this.getFlwInstance(flwTask.getInstanceId(), flowCreator.getCreateBy());
+        FlwInstance flwInstance = this.getFlwInstance(flwTask.getInstanceId(), flowCreator.getCreateBy(), urgent, null);
         final Execution execution = this.createExecution(processModel, flwInstance, flwTask, flowCreator, ObjectUtils.getArgs(args));
 
         // 设置当前任务事件

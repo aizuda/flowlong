@@ -7,6 +7,7 @@ package com.aizuda.bpm.engine;
 import com.aizuda.bpm.engine.core.Execution;
 import com.aizuda.bpm.engine.core.FlowCreator;
 import com.aizuda.bpm.engine.core.enums.InstanceState;
+import com.aizuda.bpm.engine.entity.FlwHisInstance;
 import com.aizuda.bpm.engine.entity.FlwInstance;
 import com.aizuda.bpm.engine.entity.FlwProcess;
 import com.aizuda.bpm.engine.entity.FlwTask;
@@ -195,6 +196,13 @@ public interface RuntimeService {
      * @param flwInstance 流程实例对象
      */
     void updateInstance(FlwInstance flwInstance);
+
+    /**
+     * 更新历史流程实例
+     *
+     * @param flwHisInstance 历史流程实例
+     */
+    void updateHisInstance(FlwHisInstance flwHisInstance);
 
     /**
      * 根据 流程实例ID 更新流程实例模型内容

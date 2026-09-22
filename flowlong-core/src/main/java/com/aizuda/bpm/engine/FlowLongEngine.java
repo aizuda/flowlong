@@ -306,7 +306,11 @@ public interface FlowLongEngine {
      * @param args        参数列表
      * @return true 成功 false 失败
      */
-    boolean executeTask(Long taskId, FlowCreator flowCreator, Map<String, Object> args);
+    boolean executeTask(Long taskId, FlowCreator flowCreator, Integer urgent, Map<String, Object> args);
+
+    default boolean executeTask(Long taskId, FlowCreator flowCreator, Map<String, Object> args) {
+        return this.executeTask(taskId, flowCreator, null, args);
+    }
 
     default boolean executeTask(Long taskId, FlowCreator flowCreator) {
         return this.executeTask(taskId, flowCreator, null);
