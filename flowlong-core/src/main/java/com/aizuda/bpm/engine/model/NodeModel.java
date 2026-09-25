@@ -95,8 +95,8 @@ public class NodeModel implements ModelInstance, Serializable {
     /**
      * 审核人类型 {@link NodeSetType}
      * <p>
-     * 1，指定成员 2，主管 3，角色 4，发起人自选 5，发起人自己 6，连续多级主管 7，部门 8，指定候选人
-     * 9，用户组 11，表单内联系人 12，表单内部门
+     * 1，指定成员 2，指定主管 3，指定角色 4，发起人自选 5，发起人自己 6，连续多级主管 7，指定部门 8，指定岗位
+     * 9，指定用户组 11，表单内联系人 12，表单内部门 13，动态加载
      * </p>
      */
     private Integer setType;
@@ -247,6 +247,9 @@ public class NodeModel implements ModelInstance, Serializable {
      * </p>
      * <p>
      * 发起后一小时三十分后触发 {"time": "01:30:00"}
+     * </p>
+     * <p>
+     * 动态加载任务参与者 {"loadTaskActor": "{\"url\": .., \"headers\":{ .. }, \"body\":{ .. }}"}
      * </p>
      */
     private Map<String, Object> extendConfig;
