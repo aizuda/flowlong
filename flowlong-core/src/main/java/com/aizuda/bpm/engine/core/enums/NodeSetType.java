@@ -46,9 +46,13 @@ public enum NodeSetType {
      */
     department(7),
     /**
-     * 指定候选人
+     * 指定岗位
      */
-    designatedCandidate(8),
+    post(8),
+    /**
+     * 远程加载
+     */
+    loadTaskActor(13),
     ;
 
     private final int value;

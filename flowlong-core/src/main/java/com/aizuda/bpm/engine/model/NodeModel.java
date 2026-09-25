@@ -249,7 +249,7 @@ public class NodeModel implements ModelInstance, Serializable {
      * 发起后一小时三十分后触发 {"time": "01:30:00"}
      * </p>
      * <p>
-     * 动态加载任务参与者 {"loadTaskActor": "{\"url\": .., \"headers\":{ .. }, \"body\":{ .. }}"}
+     * 远程加载任务参与者 {"loadTaskActor": "{\"url\": .., \"headers\":{ .. }, \"body\":{ .. }}"}
      * </p>
      */
     private Map<String, Object> extendConfig;
