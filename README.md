@@ -21,6 +21,8 @@ FlowLong🐉飞龙工作流
 
 [点击设计器源码下载](https://gitee.com/flowlong/flowlong-designer)
 
+[工作流 FlowLong、Flowable、Activiti、Camunda 功能选型对比](https://gitee.com/aizuda/flowlong/wikis/%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%80%89%E5%9E%8B%E5%AF%B9%E6%AF%94)
+
 # 💎特别用户
 
 <p>
