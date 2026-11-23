@@ -53,6 +53,10 @@ public enum NodeSetType {
      * 远程加载
      */
     loadTaskActor(13),
+    /**
+     * AI审批
+     */
+    aiApproval(20),
     ;
 
     private final int value;

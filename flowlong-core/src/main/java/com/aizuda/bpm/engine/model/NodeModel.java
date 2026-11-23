@@ -96,7 +96,7 @@ public class NodeModel implements ModelInstance, Serializable {
      * 审核人类型 {@link NodeSetType}
      * <p>
      * 1，指定成员 2，指定主管 3，指定角色 4，发起人自选 5，发起人自己 6，连续多级主管 7，指定部门 8，指定岗位
-     * 9，指定用户组 11，表单内联系人 12，表单内部门 13，动态加载
+     * 9，指定用户组 11，表单内联系人 12，表单内部门 13，动态加载 20，AI审批
      * </p>
      */
     private Integer setType;
@@ -369,7 +369,6 @@ public class NodeModel implements ModelInstance, Serializable {
             // 将 Map 转换为 AiConfig 对象
             Map<String, Object> configMap = (Map<String, Object>) aiConfigObj;
             AiConfig aiConfig = new AiConfig();
-            aiConfig.setAgentId((String) configMap.get("agentId"));
             aiConfig.setPromptTemplate((String) configMap.get("promptTemplate"));
             aiConfig.setConfidenceThreshold((Double) configMap.get("confidenceThreshold"));
             aiConfig.setTimeoutSeconds((Integer) configMap.get("timeoutSeconds"));

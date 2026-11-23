@@ -23,11 +23,6 @@ import java.util.Map;
 public class AiConfig implements Serializable {
 
     /**
-     * AI 智能体标识（用于匹配外部 AI 服务）
-     */
-    private String agentId;
-
-    /**
      * 提示词模板（支持 SpEL 表达式，如 ${args.reason}）
      */
     private String promptTemplate;
