@@ -26,6 +26,11 @@ dependencies {
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-json")
+    testImplementation("org.springframework.ai:spring-ai-openai:2.1.0")
+    testImplementation("org.springframework:spring-jdbc")
+    testImplementation("com.baomidou:mybatis-plus-jsqlparser:${mybatisPlusVersion}")
+    testImplementation("mysql:mysql-connector-java")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
