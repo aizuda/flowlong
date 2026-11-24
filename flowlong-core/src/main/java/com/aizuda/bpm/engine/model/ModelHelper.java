@@ -156,12 +156,15 @@ public class ModelHelper {
                 // 条件执行节点，返回子节点
                 nextNodes.addAll(getNextChildNodes(flowLongContext, execution, rootNodeModel, parentChildNode));
             }
-        } else if (parentNode.parallelNode()) {
-            // 并行分支
-            nextNodes.add(parentNode.getChildNode());
-        } else if (parentNode.inclusiveNode()) {
-            // 包容分支
-            nextNodes.add(parentNode.getChildNode());
+        } else if (parentNode.parallelNode() || parentNode.inclusiveNode()) {
+            // 并行分支或包容分支
+            NodeModel parentChildNode = parentNode.getChildNode();
+            if (null == parentChildNode || Objects.equals(parentChildNode.getNodeKey(), nodeModel.getNodeKey())) {
+                // 分支路由不存在子节点或子节点为当前节点，继续查找上级节点
+                return getChildNode(flowLongContext, execution, rootNodeModel, parentNode);
+            }
+            // 分支汇合后的子节点
+            nextNodes.add(parentChildNode);
         } else if (parentNode.routeNode()) {
             // 路由分支
             Optional<ConditionNode> cnOpt = flowLongContext.getFlowConditionHandler().getRouteNode(flowLongContext, execution, parentNode);
