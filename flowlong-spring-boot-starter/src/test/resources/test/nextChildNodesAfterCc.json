@@ -1,0 +1,93 @@
+{
+  "key": "nextChildNodesAfterCc",
+  "name": "预测下一节点-抄送后的分支尾审批",
+  "nodeConfig": {
+    "nodeName": "发起人",
+    "nodeKey": "k001",
+    "type": 0,
+    "nodeAssigneeList": [],
+    "childNode": {
+      "nodeName": "条件路由",
+      "nodeKey": "k002",
+      "type": 4,
+      "conditionNodes": [
+        {
+          "nodeName": "条件1",
+          "nodeKey": "k002-1",
+          "type": 3,
+          "priorityLevel": 1,
+          "conditionMode": 1,
+          "conditionList": [
+            [
+              {
+                "label": "day",
+                "field": "day",
+                "operator": ">",
+                "value": "3",
+                "type": "custom"
+              }
+            ]
+          ],
+          "childNode": {
+            "nodeName": "抄送",
+            "nodeKey": "k003",
+            "type": 2,
+            "nodeAssigneeList": [
+              {
+                "id": "test005",
+                "name": "test005"
+              }
+            ],
+            "childNode": {
+              "nodeName": "审批B",
+              "nodeKey": "k004",
+              "type": 1,
+              "setType": 1,
+              "nodeAssigneeList": [
+                {
+                  "id": "test002",
+                  "name": "test002"
+                }
+              ],
+              "examineMode": 1
+            }
+          }
+        },
+        {
+          "nodeName": "默认条件",
+          "nodeKey": "k002-2",
+          "type": 3,
+          "priorityLevel": 2,
+          "conditionMode": 1,
+          "conditionList": [],
+          "childNode": {
+            "nodeName": "审批C",
+            "nodeKey": "k005",
+            "type": 1,
+            "setType": 1,
+            "nodeAssigneeList": [
+              {
+                "id": "test003",
+                "name": "test003"
+              }
+            ],
+            "examineMode": 1
+          }
+        }
+      ],
+      "childNode": {
+        "nodeName": "审批D",
+        "nodeKey": "k006",
+        "type": 1,
+        "setType": 1,
+        "nodeAssigneeList": [
+          {
+            "id": "test004",
+            "name": "test004"
+          }
+        ],
+        "examineMode": 1
+      }
+    }
+  }
+}
