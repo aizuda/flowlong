@@ -111,11 +111,20 @@ public class ModelHelper {
             // 包容节点
             flowLongContext.getFlowConditionHandler().getInclusiveNodes(flowLongContext, execution, childNode).ifPresent(optList -> {
                 if (Objects.equals(1, optList.size()) && null == optList.get(0).getChildNode()) {
-                    // 获取包容分支子节点
-                    nextNodes.add(childNode.getChildNode());
+                    if (null != childNode.getChildNode()) {
+                        // 获取包容分支子节点
+                        nextNodes.add(childNode.getChildNode());
+                    } else {
+                        // 包容分支不存在子节点，继续查找上级节点
+                        nextNodes.addAll(getChildNode(flowLongContext, execution, rootNodeModel, childNode));
+                    }
                 } else {
-                    // 添加执行条件节点
-                    optList.forEach(t -> nextNodes.add(t.getChildNode()));
+                    // 添加执行条件节点（忽略不存在子节点的分支）
+                    optList.forEach(t -> {
+                        if (null != t.getChildNode()) {
+                            nextNodes.add(t.getChildNode());
+                        }
+                    });
                 }
             });
         } else if (childNode.routeNode()) {
