@@ -222,8 +222,8 @@ public class ModelHelper {
                         // 分支执行结束，执行子节点
                         return childNode;
                     }
-                } else if (parentNode.parallelNode()) {
-                    // 并行分支存在未执行完节点
+                } else {
+                    // 并行分支或包容分支存在未执行完节点
                     return null;
                 }
             }
