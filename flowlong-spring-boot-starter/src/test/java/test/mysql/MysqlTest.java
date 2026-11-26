@@ -19,6 +19,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import test.TestFlowLong;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -91,5 +92,10 @@ public class MysqlTest extends TestFlowLong {
                 new Execution(testCreator, args), processModel.getNodeConfig(), nodeKey);
         Assertions.assertNotNull(nodeModels);
         Assertions.assertEquals(Lists.newArrayList(nextNodeKeys), nodeModels.stream().map(NodeModel::getNodeKey).collect(Collectors.toList()));
+    }
+
+    public void assertEqualsActiveTaskKeys(Long instanceId, String ...activeTaskKeys) {
+        Assertions.assertEquals(Lists.newArrayList(activeTaskKeys), flowLongEngine.queryService().getActiveTasksByInstanceId(instanceId)
+                .orElse(Collections.emptyList()).stream().map(FlwTask::getTaskKey).sorted().collect(Collectors.toList()));
     }
 }
