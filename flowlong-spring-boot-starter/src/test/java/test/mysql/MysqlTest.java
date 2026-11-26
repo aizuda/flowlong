@@ -5,9 +5,15 @@
 package test.mysql;
 
 import com.aizuda.bpm.engine.QueryService;
+import com.aizuda.bpm.engine.core.Execution;
 import com.aizuda.bpm.engine.core.FlowCreator;
 import com.aizuda.bpm.engine.entity.FlwTask;
 import com.aizuda.bpm.engine.entity.FlwTaskActor;
+import com.aizuda.bpm.engine.model.ModelHelper;
+import com.aizuda.bpm.engine.model.NodeModel;
+import com.aizuda.bpm.engine.model.ProcessModel;
+import org.assertj.core.util.Lists;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -17,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Mysql 测试基类
@@ -77,5 +84,12 @@ public class MysqlTest extends TestFlowLong {
         List<FlwTask> flwTaskList = queryService.getTasksByInstanceId(instanceId);
         flwTaskList.stream().filter(flwTask -> flwTask.getTaskKey().equals(nodeKey)).findFirst()
                 .ifPresent(flwTask -> this.flowLongEngine.executeTask(flwTask.getId(), flowCreator));
+    }
+
+    public void assertEqualsNextNodeKeys(ProcessModel processModel, String nodeKey, Map<String, Object> args, String ... nextNodeKeys) {
+        List<NodeModel> nodeModels = ModelHelper.getNextChildNodes(flowLongEngine.getContext(),
+                new Execution(testCreator, args), processModel.getNodeConfig(), nodeKey);
+        Assertions.assertNotNull(nodeModels);
+        Assertions.assertEquals(Lists.newArrayList(nextNodeKeys), nodeModels.stream().map(NodeModel::getNodeKey).collect(Collectors.toList()));
     }
 }
