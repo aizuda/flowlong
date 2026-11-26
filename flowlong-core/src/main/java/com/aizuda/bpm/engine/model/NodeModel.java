@@ -424,8 +424,19 @@ public class NodeModel implements ModelInstance, Serializable {
                 if (null != childNode) {
                     childNode.execute(flowLongContext, execution);
                 } else if (execution.isLastBranch()) {
-                    // 最后一个分支无子节点执行上层节点的子节点
-                    this.getChildNode().execute(flowLongContext, execution);
+                    // 最后一个分支无子节点，其它分支不存在待执行任务时执行并行分支的下一个节点
+                    List<String> allNodeKeys = ModelHelper.getAllParallelChildNodeKeys(parallelNodes);
+                    boolean allBranchDone = flowLongContext.getQueryService().getActiveTasksByInstanceId(execution.getFlwInstance().getId())
+                            .map(flwTasks -> flwTasks.stream().noneMatch(ft -> allNodeKeys.contains(ft.getTaskKey()))).orElse(true);
+                    if (allBranchDone) {
+                        Optional<NodeModel> nextNodeOptional = this.nextNode();
+                        if (nextNodeOptional.isPresent()) {
+                            nextNodeOptional.get().execute(flowLongContext, execution);
+                        } else {
+                            // 不存在下一个节点结束流程
+                            execution.endInstance(this);
+                        }
+                    }
                 }
             }
             return true;
