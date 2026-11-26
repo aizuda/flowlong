@@ -44,6 +44,17 @@ public interface RuntimeService {
     FlwInstance createInstance(FlwProcess flwProcess, FlowCreator flowCreator, Map<String, Object> args, NodeModel nodeModel, boolean saveAsDraft, Supplier<FlwInstance> supplier);
 
     /**
+     * 根据流程实例ID获取流程实例对象
+     * <P>
+     * 执行SQL脚本：SELECT * FROM flw_instance WHERE id = ? FOR UPDATE
+     * </P>
+     *
+     * @param instanceId 流程实例ID
+     * @return Instance 流程实例对象
+     */
+    FlwInstance getInstanceForUpdateById(Long instanceId);
+
+    /**
      * 根据流程实例ID获取流程实例模型
      *
      * @param instanceId 流程实例ID

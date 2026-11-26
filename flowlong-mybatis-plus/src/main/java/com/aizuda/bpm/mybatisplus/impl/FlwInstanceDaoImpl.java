@@ -56,6 +56,11 @@ public class FlwInstanceDaoImpl implements FlwInstanceDao {
     }
 
     @Override
+    public FlwInstance selectForUpdateById(Long id) {
+        return instanceMapper.selectOne(Wrappers.<FlwInstance>lambdaQuery().eq(FlwInstance::getId, id).last("for update"));
+    }
+
+    @Override
     public FlwInstance selectById(Long id) {
         return instanceMapper.selectById(id);
     }

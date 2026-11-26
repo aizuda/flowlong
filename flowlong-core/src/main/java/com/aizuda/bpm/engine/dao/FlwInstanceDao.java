@@ -31,6 +31,8 @@ public interface FlwInstanceDao {
 
     Long selectCountByParentInstanceId(Long parentInstanceId);
 
+    FlwInstance selectForUpdateById(Long id);
+
     FlwInstance selectById(Long id);
 
     default Optional<FlwInstance> selectOptById(Long id) {

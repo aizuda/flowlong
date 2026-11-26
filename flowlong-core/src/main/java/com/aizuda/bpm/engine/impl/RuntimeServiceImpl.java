@@ -80,6 +80,11 @@ public class RuntimeServiceImpl implements RuntimeService {
         return flwInstance;
     }
 
+    @Override
+    public FlwInstance getInstanceForUpdateById(Long instanceId) {
+        return instanceDao.selectForUpdateById(instanceId);
+    }
+
     /**
      * 根据流程实例ID获取流程实例模型
      *

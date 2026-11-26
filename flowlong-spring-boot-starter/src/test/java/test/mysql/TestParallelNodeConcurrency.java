@@ -28,7 +28,7 @@ public class TestParallelNodeConcurrency extends MysqlTest {
 //        FlwTask task = flowLongEngine.queryService().getTask(taskId);
 //        Long instanceId = task.getInstanceId();
 //
-//        instanceDao.lockById(instanceId); // SELECT id FROM flw_instance WHERE id = ? FOR UPDATE
+//        flowLongEngine.getInstanceForUpdateById(instanceId); // SELECT * FROM flw_instance WHERE id = ? FOR UPDATE
 //        return flowLongEngine.executeTask(taskId, creator, args);
 //    }
 
