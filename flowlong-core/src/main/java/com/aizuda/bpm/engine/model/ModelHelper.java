@@ -111,11 +111,20 @@ public class ModelHelper {
             // 包容节点
             flowLongContext.getFlowConditionHandler().getInclusiveNodes(flowLongContext, execution, childNode).ifPresent(optList -> {
                 if (Objects.equals(1, optList.size()) && null == optList.get(0).getChildNode()) {
-                    // 获取包容分支子节点
-                    nextNodes.add(childNode.getChildNode());
+                    if (null != childNode.getChildNode()) {
+                        // 获取包容分支子节点
+                        nextNodes.add(childNode.getChildNode());
+                    } else {
+                        // 包容分支不存在子节点，继续查找上级节点
+                        nextNodes.addAll(getChildNode(flowLongContext, execution, rootNodeModel, childNode));
+                    }
                 } else {
-                    // 添加执行条件节点
-                    optList.forEach(t -> nextNodes.add(t.getChildNode()));
+                    // 添加执行条件节点（忽略不存在子节点的分支）
+                    optList.forEach(t -> {
+                        if (null != t.getChildNode()) {
+                            nextNodes.add(t.getChildNode());
+                        }
+                    });
                 }
             });
         } else if (childNode.routeNode()) {
@@ -156,12 +165,15 @@ public class ModelHelper {
                 // 条件执行节点，返回子节点
                 nextNodes.addAll(getNextChildNodes(flowLongContext, execution, rootNodeModel, parentChildNode));
             }
-        } else if (parentNode.parallelNode()) {
-            // 并行分支
-            nextNodes.add(parentNode.getChildNode());
-        } else if (parentNode.inclusiveNode()) {
-            // 包容分支
-            nextNodes.add(parentNode.getChildNode());
+        } else if (parentNode.parallelNode() || parentNode.inclusiveNode()) {
+            // 并行分支或包容分支
+            NodeModel parentChildNode = parentNode.getChildNode();
+            if (null == parentChildNode || Objects.equals(parentChildNode.getNodeKey(), nodeModel.getNodeKey())) {
+                // 分支路由不存在子节点或子节点为当前节点，继续查找上级节点
+                return getChildNode(flowLongContext, execution, rootNodeModel, parentNode);
+            }
+            // 分支汇合后的子节点
+            nextNodes.add(parentChildNode);
         } else if (parentNode.routeNode()) {
             // 路由分支
             Optional<ConditionNode> cnOpt = flowLongContext.getFlowConditionHandler().getRouteNode(flowLongContext, execution, parentNode);
@@ -172,8 +184,8 @@ public class ModelHelper {
                 // 返回子节点
                 nextNodes.addAll(getNextChildNodes(flowLongContext, execution, rootNodeModel, nodeModel.getChildNode()));
             }
-        } else if (parentNode.approvalOrMajor() || parentNode.triggerNode()) {
-            // 审批或触发器节点的子节点，为上一个递归查找节点
+        } else {
+            // 审批、触发器、抄送等节点的子节点，为上一个递归查找节点
             NodeModel parentChildNode = parentNode.getChildNode();
             if (Objects.equals(parentChildNode.getNodeKey(), nodeModel.getNodeKey())) {
                 // 继续查找上级节点
