@@ -1,0 +1,134 @@
+{
+  "key": "nestedParallelJump",
+  "name": "嵌套并行跳转",
+  "nodeConfig": {
+    "nodeName": "发起人",
+    "nodeKey": "k001",
+    "type": 0,
+    "nodeAssigneeList": [],
+    "childNode": {
+      "nodeName": "审批X",
+      "nodeKey": "k002",
+      "type": 1,
+      "setType": 1,
+      "nodeAssigneeList": [
+        {
+          "id": "test002",
+          "name": "test002"
+        }
+      ],
+      "examineMode": 1,
+      "childNode": {
+        "nodeName": "外层并行",
+        "nodeKey": "k003",
+        "type": 8,
+        "parallelNodes": [
+          {
+            "nodeName": "外层分支1",
+            "nodeKey": "k003-1",
+            "type": 3,
+            "priorityLevel": 1,
+            "conditionMode": 1,
+            "conditionList": [],
+            "childNode": {
+              "nodeName": "内层并行",
+              "nodeKey": "k004",
+              "type": 8,
+              "parallelNodes": [
+                {
+                  "nodeName": "内层分支1",
+                  "nodeKey": "k004-1",
+                  "type": 3,
+                  "priorityLevel": 1,
+                  "conditionMode": 1,
+                  "conditionList": [],
+                  "childNode": {
+                    "nodeName": "审批A1",
+                    "nodeKey": "k005",
+                    "type": 1,
+                    "setType": 1,
+                    "nodeAssigneeList": [
+                      {
+                        "id": "test003",
+                        "name": "test003"
+                      }
+                    ],
+                    "examineMode": 1
+                  }
+                },
+                {
+                  "nodeName": "内层分支2",
+                  "nodeKey": "k004-2",
+                  "type": 3,
+                  "priorityLevel": 1,
+                  "conditionMode": 1,
+                  "conditionList": [],
+                  "childNode": {
+                    "nodeName": "审批A2",
+                    "nodeKey": "k006",
+                    "type": 1,
+                    "setType": 1,
+                    "nodeAssigneeList": [
+                      {
+                        "id": "test004",
+                        "name": "test004"
+                      }
+                    ],
+                    "examineMode": 1
+                  }
+                }
+              ],
+              "childNode": {
+                "nodeName": "审批A3",
+                "nodeKey": "k007",
+                "type": 1,
+                "setType": 1,
+                "nodeAssigneeList": [
+                  {
+                    "id": "test005",
+                    "name": "test005"
+                  }
+                ],
+                "examineMode": 1
+              }
+            }
+          },
+          {
+            "nodeName": "外层分支2",
+            "nodeKey": "k003-2",
+            "type": 3,
+            "priorityLevel": 1,
+            "conditionMode": 1,
+            "conditionList": [],
+            "childNode": {
+              "nodeName": "审批B",
+              "nodeKey": "k008",
+              "type": 1,
+              "setType": 1,
+              "nodeAssigneeList": [
+                {
+                  "id": "test006",
+                  "name": "test006"
+                }
+              ],
+              "examineMode": 1
+            }
+          }
+        ],
+        "childNode": {
+          "nodeName": "审批D",
+          "nodeKey": "k009",
+          "type": 1,
+          "setType": 1,
+          "nodeAssigneeList": [
+            {
+              "id": "test002",
+              "name": "test002"
+            }
+          ],
+          "examineMode": 1
+        }
+      }
+    }
+  }
+}

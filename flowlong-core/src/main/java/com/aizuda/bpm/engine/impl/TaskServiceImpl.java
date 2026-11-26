@@ -228,9 +228,9 @@ public class TaskServiceImpl implements TaskService {
         List<FlwTask> fts = taskDao.selectListByInstanceId(flwTask.getInstanceId());
         if (ObjectUtils.isNotEmpty(fts)) {
             List<String> allNextNodeKeys = ModelHelper.getAllNextConditionNodeKeys(nodeModel);
-            // 当前任务不在指定跳转节点条件之下归档所有任务
+            // 当前任务不在指定跳转节点条件之下归档所有任务（驳回重新审批跳转回驳回节点，只归档跳转节点条件之下任务，不影响其它并行分支任务）
             final String currentTaskKey = flwTask.getTaskKey();
-            boolean moveAll = allNextNodeKeys.stream().noneMatch(t -> Objects.equals(t, currentTaskKey));
+            boolean moveAll = taskType != TaskType.reApproveJump && allNextNodeKeys.stream().noneMatch(t -> Objects.equals(t, currentTaskKey));
             for (FlwTask ft : fts) {
                 // 归档所有或归档条件子节点任务
                 if (moveAll || allNextNodeKeys.stream().anyMatch(t -> Objects.equals(t, ft.getTaskKey()))) {
