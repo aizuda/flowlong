@@ -5,6 +5,7 @@
 package com.aizuda.bpm.engine.core;
 
 import com.aizuda.bpm.engine.FlowConstants;
+import com.aizuda.bpm.engine.FlowDataTransfer;
 import com.aizuda.bpm.engine.FlowLongEngine;
 import com.aizuda.bpm.engine.TaskActorProvider;
 import com.aizuda.bpm.engine.assist.Assert;
@@ -246,6 +247,16 @@ public class Execution implements Serializable {
         if (executeNodeOptional.isPresent()) {
             // 执行流程节点
             NodeModel executeNode = executeNodeOptional.get();
+            // 父节点为并行分支节点，确定是否执行完毕
+            NodeModel parentNode = executeNode.getParentNode();
+            if (parentNode.parallelNode()) {
+                if (Boolean.FALSE.equals(FlowDataTransfer.get(FlowConstants.processLastParallelBranch))) {
+                    return true;
+                } else {
+                    // 清空最后节点状态
+                    FlowDataTransfer.removeByKey(FlowConstants.processLastParallelBranch);
+                }
+            }
             return executeNode.execute(flowLongContext, this);
         }
 
@@ -334,6 +345,14 @@ public class Execution implements Serializable {
      */
     public void addTask(FlwTask flwTask) {
         this.flwTasks.add(flwTask);
+    }
+
+    /**
+     * 设置是否为并行节点最后一个分支
+     */
+    public void setLastParallelBranch(boolean lastBranch) {
+        this.lastBranch = lastBranch;
+        FlowDataTransfer.put(FlowConstants.processLastParallelBranch, lastBranch);
     }
 
     /**

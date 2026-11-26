@@ -41,4 +41,9 @@ public interface FlowConstants {
      */
     String processLastConditionNode = "processLastConditionNode";
 
+    /**
+     * 流程满足最后并行分支节点 KEY
+     */
+    String processLastParallelBranch = "processLastParallelBranch";
+
 }

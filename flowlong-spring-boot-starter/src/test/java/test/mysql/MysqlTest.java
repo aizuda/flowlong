@@ -87,15 +87,17 @@ public class MysqlTest extends TestFlowLong {
                 .ifPresent(flwTask -> this.flowLongEngine.executeTask(flwTask.getId(), flowCreator));
     }
 
-    public void assertEqualsNextNodeKeys(ProcessModel processModel, String nodeKey, Map<String, Object> args, String ... nextNodeKeys) {
+    public void assertEqualsNextNodeKeys(ProcessModel processModel, String nodeKey, Map<String, Object> args, String... nextNodeKeys) {
         List<NodeModel> nodeModels = ModelHelper.getNextChildNodes(flowLongEngine.getContext(),
                 new Execution(testCreator, args), processModel.getNodeConfig(), nodeKey);
         Assertions.assertNotNull(nodeModels);
-        Assertions.assertEquals(Lists.newArrayList(nextNodeKeys), nodeModels.stream().map(NodeModel::getNodeKey).collect(Collectors.toList()));
+        List<String> taskKeys = nodeModels.stream().map(NodeModel::getNodeKey).sorted().collect(Collectors.toList());
+        Assertions.assertEquals(Lists.newArrayList(nextNodeKeys), taskKeys);
     }
 
-    public void assertEqualsActiveTaskKeys(Long instanceId, String ...activeTaskKeys) {
-        Assertions.assertEquals(Lists.newArrayList(activeTaskKeys), flowLongEngine.queryService().getActiveTasksByInstanceId(instanceId)
-                .orElse(Collections.emptyList()).stream().map(FlwTask::getTaskKey).sorted().collect(Collectors.toList()));
+    public void assertEqualsActiveTaskKeys(Long instanceId, String... activeTaskKeys) {
+        List<String> taskKeys = flowLongEngine.queryService().getActiveTasksByInstanceId(instanceId)
+                .orElse(Collections.emptyList()).stream().map(FlwTask::getTaskKey).sorted().collect(Collectors.toList());
+        Assertions.assertEquals(Lists.newArrayList(activeTaskKeys), taskKeys);
     }
 }

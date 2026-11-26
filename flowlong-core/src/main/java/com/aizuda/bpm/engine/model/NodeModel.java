@@ -419,7 +419,7 @@ public class NodeModel implements ModelInstance, Serializable {
             int pns = parallelNodes.size();
             int last = pns - 1;
             for (int i = 0; i < pns; i++) {
-                execution.setLastBranch(i == last);
+                execution.setLastParallelBranch(i == last);
                 NodeModel childNode = parallelNodes.get(i).getChildNode();
                 if (null != childNode) {
                     childNode.execute(flowLongContext, execution);
