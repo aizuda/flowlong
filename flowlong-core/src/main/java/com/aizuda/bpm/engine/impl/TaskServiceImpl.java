@@ -631,12 +631,16 @@ public class TaskServiceImpl implements TaskService {
         }
         // 遍历处理所有任务
         for (FlwTaskActor taskActor : taskActors) {
-            // 设置委托人信息
+            // 设置委托人信息，已转办或委派的任务保留首次委托人（顺序签根据委托人查找下一个审批人）
             FlwTask ft = new FlwTask();
             ft.setId(taskActor.getTaskId());
             ft.taskType(TaskType.transfer);
-            ft.setAssignorId(flowCreator.getCreateId());
-            ft.setAssignor(flowCreator.getCreateBy());
+            FlwTask dbFlwTask = taskDao.selectById(taskActor.getTaskId());
+            if (null == dbFlwTask || null == dbFlwTask.getAssignorId()
+                    || !(TaskType.transfer.eq(dbFlwTask.getTaskType()) || TaskType.delegate.eq(dbFlwTask.getTaskType()))) {
+                ft.setAssignorId(flowCreator.getCreateId());
+                ft.setAssignor(flowCreator.getCreateBy());
+            }
             if (taskDao.updateById(ft)) {
                 // 更新任务参与者为指定用户
                 FlwTaskActor fta = new FlwHisTaskActor();
