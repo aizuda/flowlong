@@ -92,4 +92,26 @@ public class TestInclusiveNode extends MysqlTest {
         });
     }
 
+    /**
+     * 同一线程先后发起两个包容流程，前一个流程的最后满足条件分支标记不能影响后一个流程
+     */
+    @Test
+    public void testCcBranchAfterAnotherStart() {
+        // 发起包容流程，命中 2 个审批分支
+        Map<String, Object> args = new HashMap<>();
+        args.put("age", 8);
+        flowLongEngine.startInstanceById(this.deployByResource("test/inclusiveProcess.json", testCreator), testCreator, args);
+
+        // 包容条件1 抄送、包容条件2 审批A，等待 审批A 完成后汇合
+        args.put("day", 5);
+        processId = this.deployByResource("test/inclusiveCcBranch.json", testCreator);
+        flowLongEngine.startInstanceById(processId, test6Creator, args).ifPresent(instance -> {
+            assertEqualsActiveTaskKeys(instance.getId(), "k003");
+
+            // 审批A 完成，执行包容路由子节点 审批D
+            this.executeTask(instance.getId(), test2Creator);
+            assertEqualsActiveTaskKeys(instance.getId(), "k004");
+        });
+    }
+
 }
