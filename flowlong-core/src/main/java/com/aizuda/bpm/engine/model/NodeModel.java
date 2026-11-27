@@ -459,6 +459,8 @@ public class NodeModel implements ModelInstance, Serializable {
                     // 执行满足条件分支
                     this.executeConditionNode(flowLongContext, execution, cnList.get(i));
                 }
+                // 清除最后一个满足条件节点标记，避免残留影响后续执行
+                FlowDataTransfer.removeByKey(FlowConstants.processLastConditionNode);
             }
             return true;
         }
