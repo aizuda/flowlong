@@ -23,12 +23,12 @@ public class TestParallelNodeConcurrency extends MysqlTest {
 
 
 //    可以在业务服务层封装执行入口：
-//    @Transactional(rollbackFor = Exception.class)
+//    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
 //    public boolean executeTask(Long taskId, FlowCreator creator, Map<String, Object> args) {
 //        FlwTask task = flowLongEngine.queryService().getTask(taskId);
 //        Long instanceId = task.getInstanceId();
 //
-//        flowLongEngine.getInstanceForUpdateById(instanceId); // SELECT * FROM flw_instance WHERE id = ? FOR UPDATE
+//        flowLongEngine.runtimeService().getInstanceForUpdateById(instanceId); // SELECT * FROM flw_instance WHERE id = ? FOR UPDATE
 //        return flowLongEngine.executeTask(taskId, creator, args);
 //    }
 

@@ -45,9 +45,13 @@ public interface RuntimeService {
 
     /**
      * 根据流程实例ID获取流程实例对象
-     * <P>
+     * <p>
+     * 默认事务必须在查询方法内第一条执行 for update 语句上锁，否则数据库 REPEATABLE-READ（可重复读）模式下读取到旧快照，<br/>
+     * 或者事务设置为 READ-COMMITTED（读已提交） @Transactional(isolation = Isolation.READ_COMMITTED) 无需必须放到一条执行语句。
+     * </p>
+     * <p>
      * 执行SQL脚本：SELECT * FROM flw_instance WHERE id = ? FOR UPDATE
-     * </P>
+     * </p>
      *
      * @param instanceId 流程实例ID
      * @return Instance 流程实例对象
