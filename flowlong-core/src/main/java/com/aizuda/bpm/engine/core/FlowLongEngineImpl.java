@@ -460,19 +460,16 @@ public class FlowLongEngineImpl implements FlowLongEngine {
         TaskEventType taskEventType = null;
 
         /*
-         * 驳回跳转，处理重新审批策略
+         * 驳回重新审批策略 2 需要等落点节点按自身审批方式完成后再跳回。
+         * 顺序签的后续任务通过 parentTaskId 串联，因此也能找到最初的 rejectJump 任务。
          */
-        if (TaskType.rejectJump.eq(flwTask.getTaskType())) {
-            // 找到父节点模型处理策略
-            FlwHisTask parentTask = queryService().getHistTask(flwTask.getParentTaskId());
-            NodeModel parentNodeModel = processModel.getNode(parentTask.getTaskKey());
-            if (Objects.equals(2, parentNodeModel.getRejectStart())) {
-                // 驳回重新审批策略 2，回到上一个节点
-                return this.executeJumpTask(flwTask.getId(), parentTask.getTaskKey(), flowCreator, args, TaskType.reApproveJump).isPresent();
-            } else {
-                // 驳回重新审批策略 1，继续往下执行
-                taskEventType = TaskEventType.reApproveCreate;
-            }
+        boolean isRejectJump = TaskType.rejectJump.eq(flwTask.getTaskType());
+        String reApproveNodeKey = null;
+        if (isRejectJump || performType == PerformType.sort) {
+            reApproveNodeKey = this.findReApproveNodeKey(flwTask, processModel);
+        }
+        if (isRejectJump || null != reApproveNodeKey) {
+            taskEventType = TaskEventType.reApproveCreate;
         }
 
         // 当前节点模型
@@ -537,6 +534,11 @@ public class FlowLongEngineImpl implements FlowLongEngine {
             }
         }
 
+        // 当前节点已满足会签、票签或顺序签的完成条件，执行驳回重新审批跳转。
+        if (null != reApproveNodeKey) {
+            return this.executeJumpTask(flwTask.getId(), reApproveNodeKey, flowCreator, args, TaskType.reApproveJump).isPresent();
+        }
+
         /*
          * 执行触发器任务
          */
@@ -546,6 +548,43 @@ public class FlowLongEngineImpl implements FlowLongEngine {
 
         // 执行回调逻辑
         return executeNextStep.apply(execution);
+    }
+
+    /**
+     * 查找当前驳回落点节点对应的重新审批目标。
+     * 顺序签续办任务自身是普通审批任务，需要沿父任务链回溯到驳回跳转任务。
+     */
+    private String findReApproveNodeKey(FlwTask flwTask, ProcessModel processModel) {
+        FlwTask currentTask = flwTask;
+        while (null != currentTask) {
+            // 重新审批跳转后的任务已离开驳回落点，不能再次触发同一跳转。
+            if (TaskType.reApproveJump.eq(currentTask.getTaskType())) {
+                return null;
+            }
+            if (TaskType.rejectJump.eq(currentTask.getTaskType())) {
+                // 只沿当前顺序签节点的续办链回溯，避免命中流程中更早的驳回任务。
+                if (!Objects.equals(flwTask.getTaskKey(), currentTask.getTaskKey())) {
+                    return null;
+                }
+                Long parentTaskId = currentTask.getParentTaskId();
+                if (null == parentTaskId || parentTaskId <= 0) {
+                    return null;
+                }
+                FlwHisTask parentTask = queryService().getHistTask(parentTaskId);
+                if (null == parentTask) {
+                    return null;
+                }
+                NodeModel parentNodeModel = processModel.getNode(parentTask.getTaskKey());
+                return null != parentNodeModel && Objects.equals(2, parentNodeModel.getRejectStart()) ? parentTask.getTaskKey() : null;
+            }
+
+            Long parentTaskId = currentTask.getParentTaskId();
+            if (null == parentTaskId || parentTaskId <= 0) {
+                return null;
+            }
+            currentTask = queryService().getHistTask(parentTaskId);
+        }
+        return null;
     }
 
     protected Execution createExecution(ProcessModel processModel, FlwInstance flwInstance, FlwTask flwTask,

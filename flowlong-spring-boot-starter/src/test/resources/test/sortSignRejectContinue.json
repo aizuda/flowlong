@@ -1,0 +1,54 @@
+{
+  "key": "sortSignRejectContinue",
+  "name": "驳回到顺序签后继续往下执行",
+  "nodeConfig": {
+    "nodeName": "发起人",
+    "nodeKey": "k001",
+    "type": 0,
+    "nodeAssigneeList": [],
+    "childNode": {
+      "nodeName": "顺序签",
+      "nodeKey": "k002",
+      "type": 1,
+      "setType": 1,
+      "nodeAssigneeList": [
+        {
+          "id": "test001",
+          "name": "test001"
+        },
+        {
+          "id": "test003",
+          "name": "test003"
+        }
+      ],
+      "examineMode": 1,
+      "childNode": {
+        "nodeName": "审批B",
+        "nodeKey": "k003",
+        "type": 1,
+        "setType": 1,
+        "nodeAssigneeList": [
+          {
+            "id": "test002",
+            "name": "test002"
+          }
+        ],
+        "examineMode": 1,
+        "rejectStart": 1,
+        "childNode": {
+          "nodeName": "审批C",
+          "nodeKey": "k004",
+          "type": 1,
+          "setType": 1,
+          "nodeAssigneeList": [
+            {
+              "id": "test005",
+              "name": "test005"
+            }
+          ],
+          "examineMode": 1
+        }
+      }
+    }
+  }
+}

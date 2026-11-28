@@ -1,0 +1,38 @@
+{
+  "key": "voteSignRejectReApprove",
+  "name": "驳回到票签后回到驳回节点",
+  "nodeConfig": {
+    "nodeName": "发起人",
+    "nodeKey": "k001",
+    "type": 0,
+    "nodeAssigneeList": [],
+    "childNode": {
+      "nodeName": "票签",
+      "nodeKey": "k002",
+      "type": 1,
+      "setType": 1,
+      "nodeAssigneeList": [
+        { "id": "test001", "name": "test001", "weight": 30 },
+        { "id": "test003", "name": "test003", "weight": 70 }
+      ],
+      "examineMode": 4,
+      "childNode": {
+        "nodeName": "审批B",
+        "nodeKey": "k003",
+        "type": 1,
+        "setType": 1,
+        "nodeAssigneeList": [{ "id": "test002", "name": "test002" }],
+        "examineMode": 1,
+        "rejectStart": 2,
+        "childNode": {
+          "nodeName": "审批C",
+          "nodeKey": "k004",
+          "type": 1,
+          "setType": 1,
+          "nodeAssigneeList": [{ "id": "test005", "name": "test005" }],
+          "examineMode": 1
+        }
+      }
+    }
+  }
+}
