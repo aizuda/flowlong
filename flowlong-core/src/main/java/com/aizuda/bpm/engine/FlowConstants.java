@@ -42,6 +42,11 @@ public interface FlowConstants {
     String processLastConditionNode = "processLastConditionNode";
 
     /**
+     * 当前包容分支执行过程中尚未开始执行的分支数量
+     */
+    String processInclusiveBranchRemaining = "processInclusiveBranchRemaining";
+
+    /**
      * 流程满足最后并行分支节点 KEY
      */
     String processLastParallelBranch = "processLastParallelBranch";

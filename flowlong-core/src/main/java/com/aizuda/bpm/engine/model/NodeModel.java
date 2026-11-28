@@ -453,18 +453,30 @@ public class NodeModel implements ModelInstance, Serializable {
                 List<ConditionNode> cnList = cnOpt.get();
                 int j = cnList.size();
                 boolean lastConditionNode = false;
-                for (int i = 0; i < j; i++) {
-                    if (i + 1 == j) {
-                        // 标记最后一个满足条件节点
-                        FlowDataTransfer.put(FlowConstants.processLastConditionNode, 1);
-                        lastConditionNode = true;
+                Object previousRemaining = FlowDataTransfer.get(FlowConstants.processInclusiveBranchRemaining);
+                FlowDataTransfer.put(FlowConstants.processInclusiveBranchRemaining, j);
+                try {
+                    for (int i = 0; i < j; i++) {
+                        // 立即完成的分支不能在后续命中分支尚未创建时推进汇合节点
+                        FlowDataTransfer.put(FlowConstants.processInclusiveBranchRemaining, j - i - 1);
+                        if (i + 1 == j) {
+                            // 标记最后一个满足条件节点
+                            FlowDataTransfer.put(FlowConstants.processLastConditionNode, 1);
+                            lastConditionNode = true;
+                        }
+                        // 执行满足条件分支
+                        this.executeConditionNode(flowLongContext, execution, cnList.get(i));
                     }
-                    // 执行满足条件分支
-                    this.executeConditionNode(flowLongContext, execution, cnList.get(i));
-                }
-                if (lastConditionNode) {
-                    // 清除最后一个满足条件节点标记，避免残留影响后续执行
-                    FlowDataTransfer.removeByKey(FlowConstants.processLastConditionNode);
+                } finally {
+                    if (lastConditionNode) {
+                        // 清除最后一个满足条件节点标记，避免残留影响后续执行
+                        FlowDataTransfer.removeByKey(FlowConstants.processLastConditionNode);
+                    }
+                    if (null == previousRemaining) {
+                        FlowDataTransfer.removeByKey(FlowConstants.processInclusiveBranchRemaining);
+                    } else {
+                        FlowDataTransfer.put(FlowConstants.processInclusiveBranchRemaining, previousRemaining);
+                    }
                 }
             }
             return true;

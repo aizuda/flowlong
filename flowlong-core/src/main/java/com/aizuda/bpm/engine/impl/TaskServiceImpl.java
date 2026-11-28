@@ -1413,7 +1413,12 @@ public class TaskServiceImpl implements TaskService {
                     currentTaskKeys = flwTasks.stream().map(FlwTask::getTaskKey).collect(Collectors.toList());
                 }
             }
-            nodeModel.nextNode(currentTaskKeys).ifPresent(nextNode -> nextNode.execute(execution.getEngine().getContext(), execution));
+            // 包容分支按顺序创建子分支时，立即触发器可能先于后续分支完成；等待后续分支创建后再判断汇合。
+            Integer remaining = FlowDataTransfer.get(FlowConstants.processInclusiveBranchRemaining);
+            if (null == remaining || remaining <= 0 || null == nodeModel.getParentNode()
+                    || !nodeModel.getParentNode().inclusiveNode()) {
+                nodeModel.nextNode(currentTaskKeys).ifPresent(nextNode -> nextNode.execute(execution.getEngine().getContext(), execution));
+            }
         }
         return true;
     }
