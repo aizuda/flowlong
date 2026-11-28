@@ -1,0 +1,59 @@
+{
+  "key": "parallelEmptyBranchFirst",
+  "name": "并行分支1为空",
+  "nodeConfig": {
+    "nodeName": "发起人",
+    "nodeKey": "k001",
+    "type": 0,
+    "nodeAssigneeList": [],
+    "childNode": {
+      "nodeName": "并行路由",
+      "nodeKey": "k002",
+      "type": 8,
+      "parallelNodes": [
+        {
+          "nodeName": "并行分支1",
+          "nodeKey": "k002-1",
+          "type": 3,
+          "priorityLevel": 1,
+          "conditionMode": 1,
+          "conditionList": []
+        },
+        {
+          "nodeName": "并行分支2",
+          "nodeKey": "k002-2",
+          "type": 3,
+          "priorityLevel": 2,
+          "conditionMode": 1,
+          "conditionList": [],
+          "childNode": {
+            "nodeName": "审批A",
+            "nodeKey": "k003",
+            "type": 1,
+            "setType": 1,
+            "nodeAssigneeList": [
+              {
+                "id": "test002",
+                "name": "test002"
+              }
+            ],
+            "examineMode": 1
+          }
+        }
+      ],
+      "childNode": {
+        "nodeName": "审批D",
+        "nodeKey": "k004",
+        "type": 1,
+        "setType": 1,
+        "nodeAssigneeList": [
+          {
+            "id": "test005",
+            "name": "test005"
+          }
+        ],
+        "examineMode": 1
+      }
+    }
+  }
+}

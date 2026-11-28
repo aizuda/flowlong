@@ -20,6 +20,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -541,6 +542,14 @@ public class NodeModel implements ModelInstance, Serializable {
      * @param conditionNode   {@link ConditionNode}
      */
     public void executeConditionNode(FlowLongContext flowLongContext, Execution execution, ConditionNode conditionNode) {
+        boolean isInclusiveNode = this.inclusiveNode();
+        boolean lastInclusiveConditionNode = Objects.equals(1, FlowDataTransfer.get(FlowConstants.processLastConditionNode));
+        // 是否允许继续执行后继节点
+        if (!this.allowEmptyInclusiveBranchNext(flowLongContext, execution, conditionNode,
+                isInclusiveNode, lastInclusiveConditionNode)) {
+            return;
+        }
+
         NodeModel childNode = ModelHelper.getConditionChildNode(this, conditionNode);
         if (null != childNode) {
             AtomicBoolean execute = new AtomicBoolean(true);
@@ -574,8 +583,44 @@ public class NodeModel implements ModelInstance, Serializable {
             }
         } else {
             // 查看是否存在其他的节点 fix https://gitee.com/aizuda/flowlong/issues/I9O8GV
-            this.nextNode().ifPresent(nodeModel -> nodeModel.execute(flowLongContext, execution));
+            if (!isInclusiveNode || lastInclusiveConditionNode) {
+                this.nextNode().ifPresent(nodeModel -> nodeModel.execute(flowLongContext, execution));
+            }
         }
+    }
+
+    /**
+     * 判断空包容分支是否可以继续执行后继节点。
+     *
+     * @param flowLongContext 流程引擎上下文
+     * @param execution       当前执行对象
+     * @param conditionNode   当前满足条件的分支
+     * @param isInclusiveNode 当前节点是否为包容分支节点
+     * @param lastInclusiveConditionNode 当前分支是否为最后一个满足条件的包容分支
+     * @return 是否允许继续执行后继节点
+     */
+    private boolean allowEmptyInclusiveBranchNext(FlowLongContext flowLongContext, Execution execution,
+                                                 ConditionNode conditionNode, boolean isInclusiveNode,
+                                                 boolean lastInclusiveConditionNode) {
+        if (!isInclusiveNode || null != conditionNode.getChildNode()) {
+            return true;
+        }
+        if (!lastInclusiveConditionNode) {
+            return false;
+        }
+
+        List<String> inclusiveBranchNodeKeys = new ArrayList<>();
+        for (ConditionNode inclusiveNode : this.getInclusiveNodes()) {
+            inclusiveBranchNodeKeys.addAll(ModelHelper.getAllNextConditionNodeKeys(inclusiveNode.getChildNode()));
+        }
+        if (inclusiveBranchNodeKeys.isEmpty()) {
+            return true;
+        }
+
+        return flowLongContext.getQueryService().getActiveTasksByInstanceId(execution.getFlwInstance().getId())
+                .map(flwTasks -> flwTasks.stream()
+                        .noneMatch(flwTask -> inclusiveBranchNodeKeys.contains(flwTask.getTaskKey())))
+                .orElse(true);
     }
 
     /**

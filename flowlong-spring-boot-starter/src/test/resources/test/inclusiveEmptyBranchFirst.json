@@ -1,0 +1,87 @@
+{
+  "key": "inclusiveEmptyBranchFirst",
+  "name": "包容命中有节点分支与空分支（空分支在前）",
+  "nodeConfig": {
+    "nodeName": "发起人",
+    "nodeKey": "k001",
+    "type": 0,
+    "nodeAssigneeList": [],
+    "childNode": {
+      "nodeName": "包容路由",
+      "nodeKey": "k002",
+      "type": 9,
+      "inclusiveNodes": [
+        {
+          "nodeName": "包容条件1",
+          "nodeKey": "k002-1",
+          "type": 3,
+          "priorityLevel": 1,
+          "conditionMode": 1,
+          "conditionList": [
+            [
+              {
+                "label": "day",
+                "field": "day",
+                "operator": ">",
+                "value": "1",
+                "type": "custom"
+              }
+            ]
+          ]
+        },
+        {
+          "nodeName": "包容条件2",
+          "nodeKey": "k002-2",
+          "type": 3,
+          "priorityLevel": 2,
+          "conditionMode": 1,
+          "conditionList": [
+            [
+              {
+                "label": "day",
+                "field": "day",
+                "operator": ">",
+                "value": "2",
+                "type": "custom"
+              }
+            ]
+          ],
+          "childNode": {
+            "nodeName": "审批A",
+            "nodeKey": "k003",
+            "type": 1,
+            "setType": 1,
+            "nodeAssigneeList": [
+              {
+                "id": "test002",
+                "name": "test002"
+              }
+            ],
+            "examineMode": 1
+          }
+        },
+        {
+          "nodeName": "默认条件",
+          "nodeKey": "k002-3",
+          "type": 3,
+          "priorityLevel": 3,
+          "conditionMode": 1,
+          "conditionList": []
+        }
+      ],
+      "childNode": {
+        "nodeName": "审批D",
+        "nodeKey": "k004",
+        "type": 1,
+        "setType": 1,
+        "nodeAssigneeList": [
+          {
+            "id": "test005",
+            "name": "test005"
+          }
+        ],
+        "examineMode": 1
+      }
+    }
+  }
+}
