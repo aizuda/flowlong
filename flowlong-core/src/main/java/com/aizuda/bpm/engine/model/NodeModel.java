@@ -917,7 +917,7 @@ public class NodeModel implements ModelInstance, Serializable {
                     flag = taskTrigger.execute(this, execution, callAsync);
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Assert.illegal("trigger execute error:" + e.getMessage());
             }
         }
         // 使用默认触发器
@@ -969,6 +969,8 @@ public class NodeModel implements ModelInstance, Serializable {
         nodeModel.setNodeName(this.nodeName);
         nodeModel.setNodeKey(this.nodeKey);
         nodeModel.setCallProcess(this.callProcess);
+        nodeModel.setCallAsync(this.callAsync);
+        nodeModel.setCallAi(this.callAi);
         nodeModel.setActionUrl(this.actionUrl);
         nodeModel.setType(this.type);
         nodeModel.setSetType(this.setType);
@@ -976,6 +978,7 @@ public class NodeModel implements ModelInstance, Serializable {
         nodeModel.setNodeCandidate(this.nodeCandidate);
         nodeModel.setExamineLevel(this.examineLevel);
         nodeModel.setExamineMode(this.examineMode);
+        nodeModel.setGroupStrategy(this.groupStrategy);
         nodeModel.setDirectorLevel(this.directorLevel);
         nodeModel.setDirectorMode(this.directorMode);
         nodeModel.setSelectMode(this.selectMode);
@@ -992,6 +995,7 @@ public class NodeModel implements ModelInstance, Serializable {
         nodeModel.setAllowTransfer(this.allowTransfer);
         nodeModel.setAllowAppendNode(this.allowAppendNode);
         nodeModel.setAllowRollback(this.allowRollback);
+        nodeModel.setAllowCc(this.allowCc);
         nodeModel.setApproveSelf(this.approveSelf);
         nodeModel.setExtendConfig(this.extendConfig);
         nodeModel.setTriggerType(this.triggerType);

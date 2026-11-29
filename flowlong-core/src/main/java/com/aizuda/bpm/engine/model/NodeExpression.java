@@ -7,6 +7,8 @@ package com.aizuda.bpm.engine.model;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 /**
  * JSON BPM 节点表达式条件
  *
@@ -19,7 +21,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class NodeExpression {
+public class NodeExpression implements Serializable {
     /**
      * 名称
      */
