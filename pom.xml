@@ -24,7 +24,7 @@
         <maven.compiler.target>17</maven.compiler.target>
         <spring-boot.version>2.7.0</spring-boot.version>
         <spring-boot4.version>4.0.0</spring-boot4.version>
-        <mybatis.plus-version>3.5.14</mybatis.plus-version>
+        <mybatis.plus-version>3.5.17</mybatis.plus-version>
         <mysql.version>8.0.32</mysql.version>
         <solon.version>3.7.2</solon.version>
         <maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
