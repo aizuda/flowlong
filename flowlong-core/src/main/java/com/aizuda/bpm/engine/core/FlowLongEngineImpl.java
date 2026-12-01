@@ -226,6 +226,14 @@ public class FlowLongEngineImpl implements FlowLongEngine {
     }
 
     /**
+     * AI完成任务
+     */
+    @Override
+    public boolean aiCompleteTask(Long taskId, Map<String, Object> args, FlowCreator flowCreator) {
+        return executeTask(taskId, flowCreator, args, TaskState.aiComplete, TaskEventType.aiComplete);
+    }
+
+    /**
      * 自动拒绝任务
      */
     @Override
@@ -233,6 +241,18 @@ public class FlowLongEngineImpl implements FlowLongEngine {
         Optional<List<FlwTask>> flwTasksOptional = taskService().rejectTask(flwTask, flowCreator, args, TaskState.autoReject, TaskEventType.autoReject);
         if (log.isDebugEnabled()) {
             log.debug("Auto reject taskId={}", flwTask.getId());
+        }
+        return flwTasksOptional.isPresent();
+    }
+
+    /**
+     * AI拒绝任务
+     */
+    @Override
+    public boolean aiRejectTask(FlwTask flwTask, Map<String, Object> args, FlowCreator flowCreator) {
+        Optional<List<FlwTask>> flwTasksOptional = taskService().rejectTask(flwTask, flowCreator, args, TaskState.aiReject, TaskEventType.aiReject);
+        if (log.isDebugEnabled()) {
+            log.debug("AI reject taskId={}", flwTask.getId());
         }
         return flwTasksOptional.isPresent();
     }

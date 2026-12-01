@@ -80,7 +80,15 @@ public enum TaskState {
     /**
      * 触发器跳转
      */
-    triggerJump(14);
+    triggerJump(14),
+    /**
+     * AI完成
+     */
+    aiComplete(15),
+    /**
+     * AI驳回
+     */
+    aiReject(16);
 
     private final int value;
 

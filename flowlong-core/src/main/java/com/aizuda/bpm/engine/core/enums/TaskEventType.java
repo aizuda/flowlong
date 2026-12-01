@@ -164,6 +164,14 @@ public enum TaskEventType {
      */
     trigger,
     /**
+     * AI完成
+     */
+    aiComplete,
+    /**
+     * AI驳回
+     */
+    aiReject,
+    /**
      * 结束
      */
     end;

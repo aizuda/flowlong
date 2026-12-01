@@ -363,6 +363,24 @@ public interface FlowLongEngine {
     }
 
     /**
+     * AI完成任务
+     *
+     * @param taskId      任务ID
+     * @param args        任务参数
+     * @param flowCreator 任务创建者
+     * @return true 成功 false 失败
+     */
+    boolean aiCompleteTask(Long taskId, Map<String, Object> args, FlowCreator flowCreator);
+
+    default boolean aiCompleteTask(Long taskId, FlowCreator flowCreator) {
+        return this.aiCompleteTask(taskId, null, flowCreator);
+    }
+
+    default boolean aiCompleteTask(Long taskId) {
+        return this.aiCompleteTask(taskId, FlowCreator.ADMIN);
+    }
+
+    /**
      * 自动拒绝任务
      *
      * @param flwTask     任务对象
@@ -378,6 +396,24 @@ public interface FlowLongEngine {
 
     default boolean autoRejectTask(FlwTask flwTask) {
         return this.autoRejectTask(flwTask, FlowCreator.ADMIN);
+    }
+
+    /**
+     * AI拒绝任务
+     *
+     * @param flwTask     任务对象
+     * @param args        任务参数
+     * @param flowCreator 任务创建者
+     * @return true 成功 false 失败
+     */
+    boolean aiRejectTask(FlwTask flwTask, Map<String, Object> args, FlowCreator flowCreator);
+
+    default boolean aiRejectTask(FlwTask flwTask, FlowCreator flowCreator) {
+        return this.aiRejectTask(flwTask, null, flowCreator);
+    }
+
+    default boolean aiRejectTask(FlwTask flwTask) {
+        return this.aiRejectTask(flwTask, FlowCreator.ADMIN);
     }
 
 
